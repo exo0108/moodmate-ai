@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}情緒日記 - MoodMate AI{% endblock %}
+{% block content %}
+<section class="page-grid diary-layout">
+  <div class="page-title">
+    <p class="eyebrow">⌁ 情緒日記</p>
+    <h1>今天的你，過得好嗎？</h1>
+    <div class="date-row">
+      <span>▣ {{ today.strftime('%Y年%-m月%-d日') }}</span>
+      <span>◷ {{ today.strftime('%p%I:%M').replace('AM', '上午').replace('PM', '下午') }}</span>
+    </div>
+  </div>
+
+  <div class="diary-grid">
+    <div class="diary-main">
+      <form class="mood-card diary-form" method="post" action="{{ url_for('diary') }}">
+        <fieldset>
+          <legend>現在的感受是...</legend>
+          <div class="emotion-picker">
+            {% set mood_order = [("開心", "😊"), ("焦慮", "😰"), ("壓力", "😤"), ("平靜", "😌"), ("疲憊", "😴"), ("難過", "😢")] %}
+            {% for emotion, icon in mood_order %}
+            <label class="emotion-chip">
+              <input type="radio" name="emotion" value="{{ emotion }}" {% if emotion == "平靜" %}checked{% endif %}>
+              <span>
+                <b>{{ icon }}</b>
+                <small>{{ emotion }}</small>
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="textarea-wrap">
+          <textarea id="content" name="content" rows="9" maxlength="700" placeholder="今天的你，過得還好嗎？&#10;&#10;把你的心情、想法、或者任何感受寫下來吧。這裡是屬於你的私人空間，不需要修飾，只需要真實。" required></textarea>
+          <small id="charCounter">0 字</small>
+        </div>
+
+        <button class="primary-btn wide" type="submit">✦ 讓 AI 分析我的情緒 𖤐</button>
+        <p class="form-note">AI 會溫柔地解讀你的情緒，給你最貼心的陪伴 🌿</p>
+      </form>
+
+      <section class="prompt-card">
+        <h2>🌿 書寫提示</h2>
+        <div class="prompt-grid">
+          <button type="button" data-prompt="今天讓你感到最快樂的事是什麼？">今天讓你感到最快樂的事是什麼？</button>
+          <button type="button" data-prompt="有沒有什麼事讓你感到困擾或壓力？">有沒有什麼事讓你感到困擾或壓力？</button>
+          <button type="button" data-prompt="今天你對自己最感激的一件事？">今天你對自己最感激的一件事？</button>
+          <button type="button" data-prompt="此刻你的身體感受如何？">此刻你的身體感受如何？</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="diary-sidebar">
+      <section class="mood-card sidebar-card">
+        <h2>近期日記</h2>
+        <div class="recent-list">
+          {% if recent_entries %}
+            {% for entry in recent_entries %}
+            <article class="recent-item">
+              <div>
+                <span class="recent-emoji">{{ emotion_meta(entry.emotion).emoji }}</span>
+                <time>{{ "今天" if loop.first else entry.created_at[5:10] }}</time>
+              </div>
+              <strong>{{ entry_preview(entry) }}</strong>
+              <em>{{ entry.emotion }}</em>
+            </article>
+            {% endfor %}
+          {% else %}
+            <article class="recent-item">
+              <div><span class="recent-emoji">😌</span><time>今天</time></div>
+              <strong>今天開完會後心情平靜了很多...</strong>
+              <em>平靜</em>
+            </article>
+            <article class="recent-item">
+              <div><span class="recent-emoji">😤</span><time>昨天</time></div>
+              <strong>截止日期快到了，有點喘不過氣...</strong>
+              <em>壓力</em>
+            </article>
+            <article class="recent-item">
+              <div><span class="recent-emoji">😊</span><time>3 天前</time></div>
+              <strong>和老朋友見面，聊了很久，很開心...</strong>
+              <em>開心</em>
+            </article>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="stats-card">
+        <h2>本週情緒概覽</h2>
+        <div class="stat-list">
+          {% for stat in mood_stats %}
+          <div class="stat-row">
+            <div><span>{{ stat.label }}</span><b style="color: {{ stat.color }}">{{ stat.value }}%</b></div>
+            <i><span style="width: {{ stat.value }}%; background: {{ stat.color }}"></span></i>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('dashboard') }}">查看完整情緒紀錄 →</a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

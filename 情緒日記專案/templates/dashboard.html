@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}情緒紀錄 Dashboard - MoodMate AI{% endblock %}
+{% block content %}
+<section class="dashboard-shell">
+  <div class="dashboard-title">
+    <p class="eyebrow">Ⅲ 情緒紀錄 Dashboard</p>
+    <h1>你的情緒地圖</h1>
+    <p>{{ dashboard.month_label }} · 持續了解自己</p>
+  </div>
+
+  <div class="dashboard-stat-grid">
+    {% for card in dashboard.stats_cards %}
+    <article class="dash-stat-card">
+      <div class="dash-stat-top">
+        <span style="background: {{ card.bg }}">{{ card.icon }}</span>
+        <small>↗</small>
+      </div>
+      <strong style="color: {{ card.color }}">{{ card.value }}<em>{{ card.unit }}</em></strong>
+      <p>{{ card.label }}</p>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="dashboard-chart-grid">
+    <article class="dash-panel trend-panel">
+      <div class="panel-head">
+        <h2>本週情緒走勢</h2>
+        <span>平均 {{ dashboard.average_score }} 分</span>
+      </div>
+      <canvas id="weeklyChart"></canvas>
+    </article>
+
+    <article class="dash-panel distribution-panel">
+      <h2>情緒分布</h2>
+      <canvas id="emotionPie"></canvas>
+      <div class="distribution-legend">
+        {% for item in dashboard.distribution %}
+        <span><i style="background: {{ item.color }}"></i>{{ item.label }} {{ item.value }}%</span>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+
+  <div class="dashboard-bottom-grid">
+    <article class="dash-panel calendar-panel">
+      <h2>▣ {{ dashboard.calendar_title }}</h2>
+      <div class="calendar-weekdays">
+        {% for day in ["日", "一", "二", "三", "四", "五", "六"] %}
+        <span>{{ day }}</span>
+        {% endfor %}
+      </div>
+      <div class="emotion-calendar">
+        {% for item in dashboard.calendar_days %}
+          {% if item %}
+          <div class="calendar-day {% if item.is_today %}is-today{% endif %}" style="--day-color: {{ item.color }}">
+            <small>{{ item.day }}</small>
+            {% if item.emoji %}<b>{{ item.emoji }}</b>{% endif %}
+          </div>
+          {% else %}
+          <div></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="calendar-legend">
+        {% for emotion in ["開心", "平靜", "壓力", "難過", "疲憊", "焦慮"] %}
+        <span style="background: {{ emotion_meta(emotion).tone }}"></span><em>{{ emotion_meta(emotion).emoji }}</em>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="dash-panel dashboard-timeline-panel">
+      <h2>◷ 歷史日記時間軸</h2>
+      <div class="dashboard-timeline">
+        {% if entries %}
+          {% for entry in entries[:5] %}
+          {% set meta = emotion_meta(entry.emotion) %}
+          {% set created = parse_created_at(entry.created_at) %}
+          <article class="dashboard-timeline-item" style="--entry-color: {{ meta.tone }}">
+            <div class="timeline-dot">{{ meta.emoji }}</div>
+            <div class="timeline-content">
+              <header>
+                <span>{{ "今天" if loop.first else created.strftime('%m/%d') }} · {{ created.strftime('%H:%M') }}</span>
+                <b>{{ entry.emotion }} · {{ entry.score }}%</b>
+              </header>
+              <p>{{ entry.content }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        {% else %}
+          <article class="dashboard-timeline-item" style="--entry-color: #9CAF88">
+            <div class="timeline-dot">😌</div>
+            <div class="timeline-content">
+              <header><span>今天 · 10:32</span><b>平靜 · 68%</b></header>
+              <p>早上做了呼吸練習，整個人輕盈很多。沒有特別的事，就是靜靜地，這樣也挺好的。</p>
+            </div>
+          </article>
+        {% endif %}
+      </div>
+      <a class="write-today-btn" href="{{ url_for('diary') }}">+ 寫今天的日記</a>
+    </article>
+  </div>
+</section>
+{% endblock %}

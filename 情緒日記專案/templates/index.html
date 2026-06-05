@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}MoodMate AI - AI 正念情緒陪伴網站{% endblock %}
+{% block content %}
+<section class="hero-shell">
+  <div class="hero-copy">
+    <p class="eyebrow">AI 正念情緒陪伴網站</p>
+    <h1>MoodMate AI</h1>
+    <p class="subtitle">讓 AI 陪你理解每一天的情緒</p>
+    <div class="hero-actions">
+      <a class="primary-btn" href="{{ url_for('diary') }}">開始今天的情緒旅程</a>
+      <a class="ghost-btn" href="{{ url_for('breathing') }}">先做 60 秒呼吸</a>
+    </div>
+  </div>
+  <div class="hero-art glass-card">
+    <div class="sun"></div>
+    <div class="moon">◐</div>
+    <div class="organic-card">
+      <span class="plant">♧</span>
+      <h2>今天的心情，有地方可以安放。</h2>
+      <p>寫下一段文字，MoodMate 會用溫柔的方式整理情緒、給你一句正念提醒，還有適合此刻的音樂氛圍。</p>
+    </div>
+    <div class="wave-line"></div>
+  </div>
+</section>
+{% endblock %}

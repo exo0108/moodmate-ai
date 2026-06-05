@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}AI 分析結果 - MoodMate AI{% endblock %}
+{% block content %}
+<section class="result-shell">
+  <div class="page-title">
+    <p class="eyebrow">✦ AI 情緒分析</p>
+    <h1>今天的情緒地圖</h1>
+  </div>
+
+  <div class="analysis-grid" style="--emotion-tone: {{ tone }}">
+    <div class="analysis-left">
+      <article class="mood-card energy-card">
+        <h2>今日情緒能量</h2>
+        <div class="energy-body">
+          <div class="energy-orb" style="--score: {{ entry.score }};">
+            <span>{{ emoji }}</span>
+            <b>{{ entry.score }}%</b>
+          </div>
+          <div class="energy-info">
+            <h3>{{ entry.emotion }}</h3>
+            <p>情緒能量指數</p>
+            <div class="energy-bar"><span style="width: {{ entry.score }}%;"></span></div>
+            <div class="energy-scale"><small>低</small><b>{{ entry.score }}%</b><small>高</small></div>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span>今日情緒</span>
+          <span class="active-tag">{{ entry.emotion }}</span>
+          <span>已記錄</span>
+          <span>AI 已分析</span>
+        </div>
+      </article>
+
+      <article class="mood-card feedback-card">
+        <h2><span>✦</span> AI 溫柔回饋</h2>
+        <blockquote>「{{ entry.content[:110] }}{% if entry.content|length > 110 %}...{% endif %}」</blockquote>
+        <div class="ai-feedback-paragraphs">
+          {% for paragraph in advice_paragraphs %}
+          <p>{{ paragraph }}</p>
+          {% endfor %}
+        </div>
+        <div class="suggestion-box">
+          <strong>🌿 今天的建議</strong>
+          <span>這份{{ entry.emotion }}是今天重要的訊息。你可以用冥想、書寫或一首適合的音樂，慢慢照顧此刻的自己。</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="analysis-right">
+      <article class="affirmation-panel">
+        <small>✨ 今日 AFFIRMATION</small>
+        <div>🌙</div>
+        <p>「{{ entry.affirmation }}」</p>
+        <span>♥ MoodMate AI · 每天一句療癒話語</span>
+      </article>
+
+      <article class="mood-card music-panel">
+        <div class="music-panel-head">
+          <h2>♫ 為你推薦的療癒音樂</h2>
+          <a class="spotify-connect" href="{{ spotify_mood_url }}" target="_blank" rel="noopener">開啟 Spotify</a>
+        </div>
+        <p class="music-type">{{ entry.music_type }}</p>
+        <p class="spotify-reason">{{ spotify_embed.reason }}</p>
+        <div class="playlist">
+          {% for track in tracks %}
+          <div class="track-row {% if loop.first %}is-current{% endif %}" role="button" tabindex="0" data-title="{{ track.title }}" data-artist="{{ track.artist }}" data-url="{{ track.url }}">
+            <span>{{ loop.index }}</span>
+            <strong>{{ track.title }}<small>{{ track.artist }}</small></strong>
+            <em>{{ track.duration }}</em>
+            <a class="spotify-link" href="{{ track.url }}" target="_blank" rel="noopener" aria-label="在 Spotify 搜尋 {{ track.title }}">Spotify</a>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="spotify-embed-box">
+          <div class="spotify-embed-label">
+            <strong>{{ spotify_embed.title }}</strong>
+            <span>{{ spotify_embed.description }}</span>
+          </div>
+          <iframe
+            title="Spotify Embed: {{ spotify_embed.title }}"
+            src="{{ spotify_embed.url }}"
+            width="100%"
+            height="380"
+            frameborder="0"
+            allowfullscreen
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+      </article>
+
+      <div class="analysis-actions">
+        <a href="{{ url_for('breathing') }}">≋<span>去呼吸練習</span></a>
+        <a href="{{ url_for('diary') }}">↻<span>再寫一篇</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

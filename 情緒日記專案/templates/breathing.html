@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}正念呼吸 - MoodMate AI{% endblock %}
+{% block content %}
+<section class="breathing-shell">
+  <div class="section-heading centered">
+    <p class="eyebrow">Mindful Breathing</p>
+    <h1>60 秒回到自己</h1>
+    <p>{{ quote }}</p>
+  </div>
+
+  <div class="breath-card glass-card">
+    <div class="breath-orb" aria-hidden="true"></div>
+    <h2 id="breathCue">吸氣</h2>
+    <div class="timer"><span id="breathTimer">60</span> 秒</div>
+    <button class="primary-btn" type="button" id="restartBreath">重新開始</button>
+  </div>
+</section>
+{% endblock %}
