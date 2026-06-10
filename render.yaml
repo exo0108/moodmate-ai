@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: moodmate-ai
+    runtime: python
+    rootDir: 情緒日記專案
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: GEMINI_MODEL
+        value: gemini-flash-lite-latest
