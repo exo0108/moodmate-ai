@@ -1,55 +1,30 @@
 {% extends "base.html" %}
 {% block title %}MoodMate AI - AI 正念情緒陪伴網站{% endblock %}
+{% block body_class %}home-only-page{% endblock %}
 {% block content %}
 <section class="home-hero">
   <div class="hero-bg" aria-hidden="true">
-    <div class="glass-book">
-      <span class="book-face left"></span>
-      <span class="book-face right"></span>
-      <span class="book-heart">♡</span>
-      <span class="book-smile">⌣</span>
+    <div class="hero-video-carousel">
+      <video autoplay muted loop playsinline preload="auto">
+        <source src="{{ url_for('static', filename='videos/hero-loop.mp4') }}" type="video/mp4">
+      </video>
     </div>
     <i class="sparkle one">✧</i>
     <i class="sparkle two">✦</i>
   </div>
   <div class="hero-copy">
-    <h1>MoodMate<br>AI</h1>
-    <p class="hero-kicker">與你同在</p>
+    <p class="hero-eyebrow-script">Your emotional sanctuary</p>
+    <h1>MoodMate AI</h1>
+    <p class="hero-kicker">with you</p>
     <p class="subtitle">一個溫柔的空間，讓你放下防備，<br>好好理解今天的自己。</p>
     <div class="hero-actions">
-      <a class="primary-btn" href="{{ url_for('diary') }}">開始今天的情緒旅程</a>
+      <a class="primary-btn" href="{{ url_for('diary_new') }}">開始今天的情緒旅程</a>
       <a class="ghost-btn" href="{{ url_for('breathing') }}">↝ 先來呼吸一下</a>
     </div>
-    <a class="scroll-hint" href="#features">⌄ 向下探索</a>
   </div>
-</section>
-
-<section class="home-feature-section" id="features">
-  <p class="soft-pill">🌿 全方位療癒功能</p>
-  <h2>你的情緒，值得被好好照顧</h2>
-  <p>MoodMate AI 整合了 AI 分析、正念冥想與音樂療癒，陪你走過每一個情緒起伏。</p>
-  <div class="feature-row">
-    <article>
-      <span>⌁</span>
-      <h3>情緒日記</h3>
-      <p>用文字傾吐今天的心情，讓 AI 傾聽你的故事</p>
-    </article>
-    <article>
-      <span>✦</span>
-      <h3>AI 情緒分析</h3>
-      <p>溫柔解讀你的情緒，給你最貼心的陪伴與建議</p>
-    </article>
-    <article>
-      <span>↝</span>
-      <h3>正念呼吸</h3>
-      <p>跟著呼吸節奏，一步步回到當下的平靜</p>
-    </article>
-  </div>
-</section>
-
-<section class="home-cta-panel">
-  <h2>今天，先好好照顧自己</h2>
-  <p>只需要幾分鐘，讓 MoodMate AI 陪你整理今天的心情</p>
-  <a class="soft-white-btn" href="{{ url_for('diary') }}">立即開始 →</a>
+  <aside class="hero-cloud-affirmation" aria-label="今日 Affirmation">
+    <b>今日 Affirmation</b>
+    <p>“你值得被溫柔對待，尤其是你自己對你自己。”</p>
+  </aside>
 </section>
 {% endblock %}

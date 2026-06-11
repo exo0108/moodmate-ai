@@ -804,8 +804,30 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/diary", methods=["GET", "POST"])
+@app.route("/diary")
 def diary():
+    db = get_db()
+    recent_entries = db.execute(
+        "SELECT * FROM diary_entries ORDER BY created_at DESC LIMIT 8"
+    ).fetchall()
+    total_entries = db.execute("SELECT COUNT(*) AS count FROM diary_entries").fetchone()["count"]
+    weekly_rows = db.execute(
+        "SELECT emotion FROM diary_entries ORDER BY created_at DESC LIMIT 7"
+    ).fetchall()
+    return render_template(
+        "diary.html",
+        emotions=list(EMOTION_KEYWORDS.keys()),
+        recent_entries=recent_entries,
+        mood_stats=emotion_stats(weekly_rows),
+        emotion_meta=emotion_meta,
+        entry_preview=entry_preview,
+        total_entries=total_entries,
+        today=datetime.now(),
+    )
+
+
+@app.route("/diary/new", methods=["GET", "POST"])
+def diary_new():
     if request.method == "POST":
         content = request.form.get("content", "").strip()
         selected_emotion = request.form.get("emotion", "").strip()
@@ -835,22 +857,9 @@ def diary():
         db.commit()
         return redirect(url_for("result", entry_id=cursor.lastrowid))
 
-    db = get_db()
-    recent_entries = db.execute(
-        "SELECT * FROM diary_entries ORDER BY created_at DESC LIMIT 3"
-    ).fetchall()
-    total_entries = db.execute("SELECT COUNT(*) AS count FROM diary_entries").fetchone()["count"]
-    weekly_rows = db.execute(
-        "SELECT emotion FROM diary_entries ORDER BY created_at DESC LIMIT 7"
-    ).fetchall()
     return render_template(
-        "diary.html",
+        "diary_compose.html",
         emotions=list(EMOTION_KEYWORDS.keys()),
-        recent_entries=recent_entries,
-        mood_stats=emotion_stats(weekly_rows),
-        emotion_meta=emotion_meta,
-        entry_preview=entry_preview,
-        total_entries=total_entries,
         today=datetime.now(),
     )
 
@@ -964,10 +973,10 @@ def dashboard_data():
 def inject_globals():
     return {
         "nav_items": [
-            ("⌂", "首頁", "index"),
-            ("□", "我的筆記本", "diary"),
-            ("↝", "正念呼吸", "breathing"),
-            ("Ⅲ", "情緒紀錄", "dashboard"),
+            ("home", "首頁", "index"),
+            ("notebook", "我的筆記本", "diary"),
+            ("breath", "正念呼吸", "breathing"),
+            ("chart", "情緒紀錄", "dashboard"),
         ],
         "json": json,
     }

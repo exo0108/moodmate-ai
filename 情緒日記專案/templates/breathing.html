@@ -10,22 +10,22 @@
   <div class="breathing-grid">
     <aside class="breath-mode-panel">
       <h2>選擇呼吸模式</h2>
-      <button class="breath-mode is-active" type="button">
+      <button class="breath-mode is-active" type="button" data-breath-mode data-phases="吸氣:4:inhale:💨,憋住:7:hold:🌕,呼氣:8:exhale:🍃" data-mode-color="#9CAF88">
         <strong>4-7-8 放鬆法</strong>
         <span>深度放鬆，適合睡前</span>
         <em>吸 4s　憋 7s　呼 8s</em>
       </button>
-      <button class="breath-mode" type="button">
+      <button class="breath-mode" type="button" data-breath-mode data-phases="吸氣:4:inhale:💨,憋住:4:hold:🌕,呼氣:4:exhale:🍃,停留:4:rest:🌿" data-mode-color="#D4A5A5">
         <strong>方塊呼吸</strong>
         <span>壓力舒緩，集中專注</span>
         <em>吸 4s　憋 4s　呼 4s　停 4s</em>
       </button>
-      <button class="breath-mode" type="button">
+      <button class="breath-mode" type="button" data-breath-mode data-phases="吸氣:4:inhale:💨,呼氣:6:exhale:🍃,停留:2:rest:🌿" data-mode-color="#9CAF88">
         <strong>平靜呼吸</strong>
         <span>日常正念，隨時可做</span>
         <em>吸 4s　呼 6s　停 2s</em>
       </button>
-      <button class="breath-mode" type="button">
+      <button class="breath-mode" type="button" data-breath-mode data-phases="吸氣:6:inhale:💨,憋住:2:hold:🌕,呼氣:4:exhale:🍃" data-mode-color="#C4714A">
         <strong>活力呼吸</strong>
         <span>喚醒能量，提振精神</span>
         <em>吸 6s　憋 2s　呼 4s</em>
@@ -59,11 +59,6 @@
           <li>💨 呼氣時慢慢透過嘴巴或鼻子釋放</li>
           <li>🌿 不需要完美，感受當下就夠了</li>
         </ul>
-      </section>
-      <section class="after-breath-card">
-        <h2>練習後，你可以...</h2>
-        <a href="{{ url_for('diary') }}"><b>📔 寫下此刻感受</b><span>去情緒日記記錄</span></a>
-        <a href="{{ url_for('analysis') }}"><b>✨ 查看今日分析</b><span>AI 情緒洞察</span></a>
       </section>
     </aside>
   </div>

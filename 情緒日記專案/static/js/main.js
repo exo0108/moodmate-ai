@@ -8,7 +8,7 @@ function setupDiaryEnhancements() {
 
   function updateCounter() {
     if (!counter) return;
-    counter.textContent = `${textarea.value.length} 字`;
+    counter.textContent = textarea.value.length ? `${textarea.value.length} 字` : "開始書寫...";
     counter.style.color = textarea.value.length > 500 ? "#C4714A" : "#9E9E8E";
   }
 
@@ -41,37 +41,190 @@ function setupMockPlayer() {
   });
 }
 
+function setupDiaryCarousel() {
+  const carousel = document.querySelector("[data-diary-carousel]");
+  if (!carousel) return;
+
+  const track = carousel.querySelector(".diary-carousel-track");
+  const cards = Array.from(carousel.querySelectorAll("[data-diary-card]"));
+  const previous = document.querySelector("[data-diary-prev]");
+  const next = document.querySelector("[data-diary-next]");
+  const dots = Array.from(document.querySelectorAll("[data-diary-dots] button"));
+  const indexLabel = document.querySelector("[data-diary-index]");
+  if (!track || !cards.length) return;
+
+  let currentIndex = 0;
+  let flipTimer;
+
+  function setActive(index, direction = 0) {
+    const nextIndex = Math.max(0, Math.min(index, cards.length - 1));
+    if (nextIndex !== currentIndex || direction) {
+      carousel.classList.remove("is-flipping-forward", "is-flipping-back");
+      carousel.classList.add(direction < 0 ? "is-flipping-back" : "is-flipping-forward");
+      clearTimeout(flipTimer);
+      flipTimer = setTimeout(() => {
+        carousel.classList.remove("is-flipping-forward", "is-flipping-back");
+      }, 460);
+    }
+    currentIndex = nextIndex;
+    cards.forEach((card, cardIndex) => {
+      card.classList.toggle("is-active", cardIndex === currentIndex);
+      card.classList.toggle("is-before", cardIndex < currentIndex);
+      card.classList.toggle("is-after", cardIndex > currentIndex);
+    });
+    dots.forEach((dot, dotIndex) => dot.classList.toggle("is-active", dotIndex === currentIndex));
+    if (indexLabel) indexLabel.textContent = `${currentIndex + 1}`;
+    if (previous) {
+      previous.classList.toggle("is-disabled", currentIndex === 0);
+      previous.disabled = currentIndex === 0;
+    }
+    if (next) {
+      next.classList.toggle("is-disabled", currentIndex === cards.length - 1);
+      next.disabled = currentIndex === cards.length - 1;
+    }
+  }
+
+  function goTo(index) {
+    const targetIndex = Math.max(0, Math.min(index, cards.length - 1));
+    const direction = targetIndex - currentIndex;
+    const target = cards[targetIndex];
+    setActive(targetIndex, direction);
+    target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+  }
+
+  previous?.addEventListener("click", () => goTo(currentIndex - 1));
+  next?.addEventListener("click", () => goTo(currentIndex + 1));
+  dots.forEach((dot, index) => dot.addEventListener("click", () => goTo(index)));
+
+  track.addEventListener("scroll", () => {
+    const closest = cards.reduce(
+      (best, card, index) => {
+        const distance = Math.abs(card.offsetLeft - track.scrollLeft);
+        return distance < best.distance ? { index, distance } : best;
+      },
+      { index: 0, distance: Infinity }
+    );
+    setActive(closest.index, closest.index - currentIndex);
+  }, { passive: true });
+
+  setActive(0);
+}
+
 function setupBreathing() {
   const timer = document.querySelector("#breathTimer");
   const cue = document.querySelector("#breathCue");
   const restart = document.querySelector("#restartBreath");
   const startButton = document.querySelector("#startBreath");
+  const orb = document.querySelector(".breath-orb");
+  const orbIcon = document.querySelector(".breath-orb span");
+  const modeButtons = Array.from(document.querySelectorAll("[data-breath-mode]"));
   if (!timer || !cue || !restart) return;
 
-  let remaining = 60;
-  let intervalId;
+  const defaultPhases = [
+    { label: "吸氣", seconds: 4, state: "inhale", icon: "💨" },
+    { label: "憋住", seconds: 7, state: "hold", icon: "🌕" },
+    { label: "呼氣", seconds: 8, state: "exhale", icon: "🍃" },
+  ];
 
-  function tick() {
-    timer.textContent = remaining;
-    cue.textContent = Math.floor(remaining / 4) % 2 === 0 ? "吸氣" : "吐氣";
-    remaining -= 1;
-    if (remaining < 0) {
-      clearInterval(intervalId);
-      cue.textContent = "完成";
-      timer.textContent = "0";
+  let activeMode = modeButtons.find((button) => button.classList.contains("is-active")) || modeButtons[0];
+  let phases = parseModePhases(activeMode) || defaultPhases;
+  let phaseIndex = 0;
+  let phaseRemaining = phases[0].seconds;
+  let intervalId;
+  let isRunning = false;
+  let hasStarted = false;
+
+  function parseModePhases(button) {
+    if (!button?.dataset.phases) return null;
+    return button.dataset.phases.split(",").map((part) => {
+      const [label, seconds, state, icon] = part.split(":");
+      return { label, seconds: Number(seconds), state, icon };
+    }).filter((phase) => phase.label && Number.isFinite(phase.seconds));
+  }
+
+  function updatePlayButton() {
+    if (!startButton) return;
+    startButton.textContent = isRunning ? "Ⅱ" : "▶";
+    startButton.setAttribute("aria-label", isRunning ? "暫停呼吸" : "開始呼吸");
+    startButton.classList.toggle("is-paused", !isRunning && hasStarted);
+  }
+
+  function applyPhase() {
+    const phase = phases[phaseIndex];
+    cue.textContent = phase.label;
+    timer.textContent = phaseRemaining;
+    if (orbIcon) orbIcon.textContent = phase.icon || "🌿";
+    if (orb) {
+      orb.dataset.phase = phase.state || "inhale";
+      orb.style.removeProperty("--breath-active-color");
     }
   }
 
-  function start() {
+  function advancePhase() {
+    phaseIndex = (phaseIndex + 1) % phases.length;
+    phaseRemaining = phases[phaseIndex].seconds;
+    applyPhase();
+  }
+
+  function tick() {
+    applyPhase();
+    phaseRemaining -= 1;
+    if (phaseRemaining <= 0) advancePhase();
+  }
+
+  function runInterval() {
     clearInterval(intervalId);
-    remaining = 60;
+    isRunning = true;
+    hasStarted = true;
     tick();
     intervalId = setInterval(tick, 1000);
+    updatePlayButton();
+  }
+
+  function start() {
+    phaseIndex = 0;
+    phaseRemaining = phases[0].seconds;
+    runInterval();
+  }
+
+  function pause() {
+    clearInterval(intervalId);
+    isRunning = false;
+    cue.textContent = "暫停";
+    updatePlayButton();
+  }
+
+  function togglePlayPause() {
+    if (isRunning) {
+      pause();
+      return;
+    }
+    if (!hasStarted) {
+      start();
+      return;
+    }
+    runInterval();
+  }
+
+  function selectMode(button) {
+    activeMode = button;
+    modeButtons.forEach((item) => item.classList.toggle("is-active", item === button));
+    phases = parseModePhases(button) || defaultPhases;
+    clearInterval(intervalId);
+    isRunning = false;
+    hasStarted = false;
+    phaseIndex = 0;
+    phaseRemaining = phases[0].seconds;
+    applyPhase();
+    updatePlayButton();
   }
 
   restart.addEventListener("click", start);
-  if (startButton) startButton.addEventListener("click", start);
+  if (startButton) startButton.addEventListener("click", togglePlayPause);
+  modeButtons.forEach((button) => button.addEventListener("click", () => selectMode(button)));
   if (!startButton) start();
+  applyPhase();
+  updatePlayButton();
 }
 
 async function setupDashboardCharts() {
@@ -148,3 +301,4 @@ setupBreathing();
 setupDashboardCharts();
 setupDiaryEnhancements();
 setupMockPlayer();
+setupDiaryCarousel();

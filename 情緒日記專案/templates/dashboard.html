@@ -32,7 +32,9 @@
 
     <article class="dash-panel distribution-panel">
       <h2>情緒分布</h2>
-      <canvas id="emotionPie"></canvas>
+      <div class="distribution-chart-wrap">
+        <canvas id="emotionPie"></canvas>
+      </div>
       <div class="distribution-legend">
         {% for item in dashboard.distribution %}
         <span><i style="background: {{ item.color }}"></i>{{ item.label }} {{ item.value }}%</span>
@@ -96,7 +98,7 @@
           </article>
         {% endif %}
       </div>
-      <a class="write-today-btn" href="{{ url_for('diary') }}">+ 寫今天的日記</a>
+      <a class="write-today-btn" href="{{ url_for('diary_new') }}">+ 寫今天的日記</a>
     </article>
   </div>
 </section>

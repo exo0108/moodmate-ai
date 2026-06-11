@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}寫今天的日記 - MoodMate AI{% endblock %}
+{% block body_class %}diary-compose-page{% endblock %}
+{% block content %}
+<form class="diary-compose" id="diaryComposeForm" method="post" action="{{ url_for('diary_new') }}">
+  <header class="compose-topbar">
+    <a href="{{ url_for('diary') }}">← 我的筆記本</a>
+    <time>{{ today.strftime('%Y年%-m月%-d日星期%a')|replace('Mon','一')|replace('Tue','二')|replace('Wed','三')|replace('Thu','四')|replace('Fri','五')|replace('Sat','六')|replace('Sun','日') }}</time>
+    <button type="submit">完成</button>
+  </header>
+
+  <section class="compose-sheet">
+    <p class="compose-date">⌕ {{ today.strftime('%Y年%-m月%-d日星期%a')|replace('Mon','一')|replace('Tue','二')|replace('Wed','三')|replace('Thu','四')|replace('Fri','五')|replace('Sat','六')|replace('Sun','日') }}</p>
+
+    <fieldset class="compose-moods">
+      <legend>現在的心情...</legend>
+      {% set mood_order = [("開心", "😊"), ("平靜", "😌"), ("焦慮", "😰"), ("壓力", "😤"), ("疲憊", "😴"), ("難過", "😢")] %}
+      {% for emotion, icon in mood_order %}
+      <label>
+        <input type="radio" name="emotion" value="{{ emotion }}" {% if emotion == "平靜" %}checked{% endif %}>
+        <span>{{ icon }} {{ emotion }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="compose-paper">
+      <textarea id="content" name="content" maxlength="700" placeholder="把今天的心情寫下來吧——&#10;&#10;不需要修飾，不需要完美。這裡只有你和你自己。" required></textarea>
+      <div class="compose-paper-footer">
+        <small id="charCounter">開始書寫...</small>
+        <button class="compose-save-btn" type="submit">儲存，看看 MoodMate 的回應 ✨</button>
+      </div>
+    </div>
+
+    <section class="compose-prompts">
+      <h2>⌃ 需要一點書寫提示嗎？</h2>
+      <button type="button" data-prompt="今天讓你印象最深的一件事是什麼？">今天讓你印象最深的一件事是什麼？</button>
+      <button type="button" data-prompt="此刻你的身體感受是什麼？">此刻你的身體感受是什麼？</button>
+      <button type="button" data-prompt="今天有沒有什麼讓你感到感激的小事？">今天有沒有什麼讓你感到感激的小事？</button>
+      <button type="button" data-prompt="有什麼話，你想對今天的自己說？">有什麼話，你想對今天的自己說？</button>
+    </section>
+  </section>
+</form>
+{% endblock %}
