@@ -839,6 +839,7 @@ def diary():
     recent_entries = db.execute(
         "SELECT * FROM diary_entries ORDER BY created_at DESC LIMIT 3"
     ).fetchall()
+    total_entries = db.execute("SELECT COUNT(*) AS count FROM diary_entries").fetchone()["count"]
     weekly_rows = db.execute(
         "SELECT emotion FROM diary_entries ORDER BY created_at DESC LIMIT 7"
     ).fetchall()
@@ -849,6 +850,7 @@ def diary():
         mood_stats=emotion_stats(weekly_rows),
         emotion_meta=emotion_meta,
         entry_preview=entry_preview,
+        total_entries=total_entries,
         today=datetime.now(),
     )
 
@@ -963,9 +965,8 @@ def inject_globals():
     return {
         "nav_items": [
             ("⌂", "首頁", "index"),
-            ("□", "情緒日記", "diary"),
-            ("✤", "AI 分析", "analysis"),
-            ("≋", "正念呼吸", "breathing"),
+            ("□", "我的筆記本", "diary"),
+            ("↝", "正念呼吸", "breathing"),
             ("Ⅲ", "情緒紀錄", "dashboard"),
         ],
         "json": json,

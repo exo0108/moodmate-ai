@@ -1,103 +1,82 @@
 {% extends "base.html" %}
-{% block title %}情緒日記 - MoodMate AI{% endblock %}
+{% block title %}我的情緒筆記本 - MoodMate AI{% endblock %}
 {% block content %}
-<section class="page-grid diary-layout">
-  <div class="page-title">
-    <p class="eyebrow">⌁ 情緒日記</p>
-    <h1>今天的你，過得好嗎？</h1>
-    <div class="date-row">
-      <span>▣ {{ today.strftime('%Y年%-m月%-d日') }}</span>
-      <span>◷ {{ today.strftime('%p%I:%M').replace('AM', '上午').replace('PM', '下午') }}</span>
-    </div>
+<section class="notebook-shell">
+  <div class="notebook-title">
+    <p class="eyebrow">□ MY EMOTIONAL NOTEBOOK</p>
+    <h1>我的情緒筆記本</h1>
+    <p>{{ today.strftime('%-m月%-d日週%a')|replace('Mon','一')|replace('Tue','二')|replace('Wed','三')|replace('Thu','四')|replace('Fri','五')|replace('Sat','六')|replace('Sun','日') }} · 已記錄 {{ total_entries }} 篇日記</p>
   </div>
 
-  <div class="diary-grid">
-    <div class="diary-main">
-      <form class="mood-card diary-form" method="post" action="{{ url_for('diary') }}">
-        <fieldset>
-          <legend>現在的感受是...</legend>
-          <div class="emotion-picker">
-            {% set mood_order = [("開心", "😊"), ("焦慮", "😰"), ("壓力", "😤"), ("平靜", "😌"), ("疲憊", "😴"), ("難過", "😢")] %}
-            {% for emotion, icon in mood_order %}
-            <label class="emotion-chip">
-              <input type="radio" name="emotion" value="{{ emotion }}" {% if emotion == "平靜" %}checked{% endif %}>
-              <span>
-                <b>{{ icon }}</b>
-                <small>{{ emotion }}</small>
-              </span>
-            </label>
-            {% endfor %}
-          </div>
-        </fieldset>
+  <section class="today-note-banner">
+    <span>{{ today.strftime('%-m月%-d日週%a')|replace('Mon','一')|replace('Tue','二')|replace('Wed','三')|replace('Thu','四')|replace('Fri','五')|replace('Sat','六')|replace('Sun','日') }}</span>
+    <h2>今天的你，過得怎麼樣？</h2>
+    <a href="#write-diary">＋ 寫今天的日記</a>
+  </section>
 
-        <div class="textarea-wrap">
-          <textarea id="content" name="content" rows="9" maxlength="700" placeholder="今天的你，過得還好嗎？&#10;&#10;把你的心情、想法、或者任何感受寫下來吧。這裡是屬於你的私人空間，不需要修飾，只需要真實。" required></textarea>
-          <small id="charCounter">0 字</small>
-        </div>
-
-        <button class="primary-btn wide" type="submit">✦ 讓 AI 分析我的情緒 𖤐</button>
-        <p class="form-note">AI 會溫柔地解讀你的情緒，給你最貼心的陪伴 🌿</p>
-      </form>
-
-      <section class="prompt-card">
-        <h2>🌿 書寫提示</h2>
-        <div class="prompt-grid">
-          <button type="button" data-prompt="今天讓你感到最快樂的事是什麼？">今天讓你感到最快樂的事是什麼？</button>
-          <button type="button" data-prompt="有沒有什麼事讓你感到困擾或壓力？">有沒有什麼事讓你感到困擾或壓力？</button>
-          <button type="button" data-prompt="今天你對自己最感激的一件事？">今天你對自己最感激的一件事？</button>
-          <button type="button" data-prompt="此刻你的身體感受如何？">此刻你的身體感受如何？</button>
-        </div>
-      </section>
+  <section class="mood-track-card">
+    <h2>這週的心情軌跡</h2>
+    <div class="weekly-moods">
+      {% set week_moods = [("😤","一"), ("😌","二"), ("😌","三"), ("😴","四"), ("😊","五"), ("😊","六"), ("·","日")] %}
+      {% for icon, day in week_moods %}
+      <div>
+        <b>{{ icon }}</b>
+        <span>{{ day }}</span>
+      </div>
+      {% endfor %}
     </div>
+    <p>本週最常見： <strong>😊 開心</strong> · <strong>😌 平靜</strong></p>
+  </section>
 
-    <aside class="diary-sidebar">
-      <section class="mood-card sidebar-card">
-        <h2>近期日記</h2>
-        <div class="recent-list">
-          {% if recent_entries %}
-            {% for entry in recent_entries %}
-            <article class="recent-item">
-              <div>
-                <span class="recent-emoji">{{ emotion_meta(entry.emotion).emoji }}</span>
-                <time>{{ "今天" if loop.first else entry.created_at[5:10] }}</time>
-              </div>
-              <strong>{{ entry_preview(entry) }}</strong>
-              <em>{{ entry.emotion }}</em>
-            </article>
-            {% endfor %}
-          {% else %}
-            <article class="recent-item">
-              <div><span class="recent-emoji">😌</span><time>今天</time></div>
-              <strong>今天開完會後心情平靜了很多...</strong>
-              <em>平靜</em>
-            </article>
-            <article class="recent-item">
-              <div><span class="recent-emoji">😤</span><time>昨天</time></div>
-              <strong>截止日期快到了，有點喘不過氣...</strong>
-              <em>壓力</em>
-            </article>
-            <article class="recent-item">
-              <div><span class="recent-emoji">😊</span><time>3 天前</time></div>
-              <strong>和老朋友見面，聊了很久，很開心...</strong>
-              <em>開心</em>
-            </article>
-          {% endif %}
+  <section class="notebook-recent">
+    <div class="notebook-section-head">
+      <h2>近期日記</h2>
+      <a href="{{ url_for('dashboard') }}">情緒紀錄 →</a>
+    </div>
+    <article class="featured-note-card">
+      {% set featured = recent_entries[0] if recent_entries else none %}
+      {% if featured %}
+      <div class="note-top">
+        <div>
+          <span>· {{ "今天" if featured.created_at[:10] == today.strftime('%Y-%m-%d') else featured.created_at[5:10] }}</span>
+          <h3>{{ emotion_meta(featured.emotion).emoji }} {{ featured.emotion }}</h3>
         </div>
-      </section>
+        <div class="note-score"><small>能量</small><b>{{ featured.score }}%</b></div>
+      </div>
+      <p>{{ featured.content }}</p>
+      <div class="note-insight">✧ {{ featured.affirmation }}</div>
+      <a class="note-read-more" href="{{ url_for('result', entry_id=featured.id) }}">點擊閱讀全文 〉</a>
+      {% else %}
+      <div class="note-top">
+        <div>
+          <span>· 今天</span>
+          <h3>😌 平靜</h3>
+        </div>
+        <div class="note-score"><small>能量</small><b>68%</b></div>
+      </div>
+      <p>今天先安靜陪自己一下，讓心裡的話有地方放。</p>
+      <div class="note-insight">✧ 我允許自己慢慢來，也值得被溫柔對待。</div>
+      <a class="note-read-more" href="#write-diary">開始寫第一篇 〉</a>
+      {% endif %}
+    </article>
+  </section>
 
-      <section class="stats-card">
-        <h2>本週情緒概覽</h2>
-        <div class="stat-list">
-          {% for stat in mood_stats %}
-          <div class="stat-row">
-            <div><span>{{ stat.label }}</span><b style="color: {{ stat.color }}">{{ stat.value }}%</b></div>
-            <i><span style="width: {{ stat.value }}%; background: {{ stat.color }}"></span></i>
-          </div>
-          {% endfor %}
-        </div>
-        <a href="{{ url_for('dashboard') }}">查看完整情緒紀錄 →</a>
-      </section>
-    </aside>
-  </div>
+  <form class="notebook-write-card" id="write-diary" method="post" action="{{ url_for('diary') }}">
+    <h2>寫下今天的心情</h2>
+    <div class="notebook-emotions">
+      {% set mood_order = [("開心", "😊"), ("焦慮", "😰"), ("壓力", "😤"), ("平靜", "😌"), ("疲憊", "😴"), ("難過", "😢")] %}
+      {% for emotion, icon in mood_order %}
+      <label>
+        <input type="radio" name="emotion" value="{{ emotion }}" {% if emotion == "平靜" %}checked{% endif %}>
+        <span>{{ icon }} {{ emotion }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <div class="textarea-wrap">
+      <textarea id="content" name="content" rows="7" maxlength="700" placeholder="今天的你，過得還好嗎？寫下事件、感覺、或任何想被理解的念頭。" required></textarea>
+      <small id="charCounter">0 字</small>
+    </div>
+    <button class="primary-btn wide" type="submit">讓 AI 溫柔分析 〉</button>
+  </form>
 </section>
 {% endblock %}

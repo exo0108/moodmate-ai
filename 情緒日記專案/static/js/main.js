@@ -45,6 +45,7 @@ function setupBreathing() {
   const timer = document.querySelector("#breathTimer");
   const cue = document.querySelector("#breathCue");
   const restart = document.querySelector("#restartBreath");
+  const startButton = document.querySelector("#startBreath");
   if (!timer || !cue || !restart) return;
 
   let remaining = 60;
@@ -69,7 +70,8 @@ function setupBreathing() {
   }
 
   restart.addEventListener("click", start);
-  start();
+  if (startButton) startButton.addEventListener("click", start);
+  if (!startButton) start();
 }
 
 async function setupDashboardCharts() {

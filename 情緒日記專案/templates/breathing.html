@@ -1,18 +1,71 @@
 {% extends "base.html" %}
 {% block title %}正念呼吸 - MoodMate AI{% endblock %}
 {% block content %}
-<section class="breathing-shell">
-  <div class="section-heading centered">
-    <p class="eyebrow">Mindful Breathing</p>
-    <h1>60 秒回到自己</h1>
-    <p>{{ quote }}</p>
+<section class="breathing-studio">
+  <div class="breathing-title">
+    <p class="eyebrow">↝ 正念呼吸</p>
+    <h1>與自己呼吸</h1>
   </div>
 
-  <div class="breath-card glass-card">
-    <div class="breath-orb" aria-hidden="true"></div>
-    <h2 id="breathCue">吸氣</h2>
-    <div class="timer"><span id="breathTimer">60</span> 秒</div>
-    <button class="primary-btn" type="button" id="restartBreath">重新開始</button>
+  <div class="breathing-grid">
+    <aside class="breath-mode-panel">
+      <h2>選擇呼吸模式</h2>
+      <button class="breath-mode is-active" type="button">
+        <strong>4-7-8 放鬆法</strong>
+        <span>深度放鬆，適合睡前</span>
+        <em>吸 4s　憋 7s　呼 8s</em>
+      </button>
+      <button class="breath-mode" type="button">
+        <strong>方塊呼吸</strong>
+        <span>壓力舒緩，集中專注</span>
+        <em>吸 4s　憋 4s　呼 4s　停 4s</em>
+      </button>
+      <button class="breath-mode" type="button">
+        <strong>平靜呼吸</strong>
+        <span>日常正念，隨時可做</span>
+        <em>吸 4s　呼 6s　停 2s</em>
+      </button>
+      <button class="breath-mode" type="button">
+        <strong>活力呼吸</strong>
+        <span>喚醒能量，提振精神</span>
+        <em>吸 6s　憋 2s　呼 4s</em>
+      </button>
+
+      <section class="mindful-quote-card">
+        <h3>☾ 今日正念語錄</h3>
+        <p>「{{ quote }}」</p>
+      </section>
+    </aside>
+
+    <section class="breath-center-stage">
+      <h2 id="breathCue">準備</h2>
+      <div class="breath-orb" aria-hidden="true"><span>🌿</span></div>
+      <div class="breath-controls">
+        <button type="button" id="restartBreath" aria-label="重新開始">↻</button>
+        <button class="breath-play" type="button" id="startBreath" aria-label="開始呼吸">▶</button>
+        <button type="button" aria-label="光線模式">☼</button>
+      </div>
+      <p>點擊播放，開始你的正念練習</p>
+      <div class="timer"><span id="breathTimer">60</span> 秒</div>
+    </section>
+
+    <aside class="breath-tip-panel">
+      <section>
+        <h2>練習小提示</h2>
+        <ul>
+          <li>🪑 找一個舒適的坐姿或躺姿，讓脊椎保持自然</li>
+          <li>👁️ 輕輕閉上眼睛，或保持柔和的目光向下</li>
+          <li>🧘 用鼻子吸氣，讓腹部自然隆起</li>
+          <li>💨 呼氣時慢慢透過嘴巴或鼻子釋放</li>
+          <li>🌿 不需要完美，感受當下就夠了</li>
+        </ul>
+      </section>
+      <section class="after-breath-card">
+        <h2>練習後，你可以...</h2>
+        <a href="{{ url_for('diary') }}"><b>📔 寫下此刻感受</b><span>去情緒日記記錄</span></a>
+        <a href="{{ url_for('analysis') }}"><b>✨ 查看今日分析</b><span>AI 情緒洞察</span></a>
+      </section>
+    </aside>
   </div>
 </section>
 {% endblock %}
